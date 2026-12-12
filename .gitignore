@@ -1,0 +1,8 @@
+daten/
+selbsttest.txt
+__pycache__/
+.pytest_cache/
+build/
+dist/
+installer/*.zip
+tests/admintest.txt
