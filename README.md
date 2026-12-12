@@ -1,4 +1,4 @@
-# NetzMonitor 1.0.1
+# NetzMonitor 1.0.2
 
 Zeichnet auf, welches Programm wann wohin Daten sendet, erkennt Programme, die
 regelmäßig „nach Hause telefonieren“, und kann einzelne Ziele eines Programms
@@ -345,7 +345,7 @@ Der Abschnitt **Modi** oben auf der Seite **Einstellungen** bündelt fünf Schut
   - Den Bereich der Regler gibt **Einstellungen → Bandbreite deiner Leitung** vor (Download/Upload in Mbit/s, 1–10000).
   - **Download lässt sich je Programm nicht drosseln.** Dafür bräuchte es einen Kerneltreiber (z. B. WinDivert), und den meldet Microsoft Defender als unerwünschtes Programm. NetzMonitor verzichtet deshalb darauf.
 
-**Kopfzeile:** Rechts oben stehen Notfall-Sperre, **!**, **?**, **i** und **⚙** (Einstellungen mit Modi, `#einstellungen`; ersetzt den früheren Reiter). Der Reiter „Meldungen“ ist durch das runde **!** ersetzt (rote Zahl = ungelesen, `#meldungen` bleibt gültig). Daneben öffnet **?** die Hilfe (`#hilfe`): Seitenübersicht, Bedienung, Grenzen – Texte in `HILFE_SEITEN`, `HILFE_TIPPS`, `HILFE_GRENZEN` in index.html. Das runde **i** zeigt Version und den Link zum GitHub-Projekt (`GITHUB_URL` in index.html).
+**Kopfzeile:** Rechts oben stehen Notfall-Sperre, **!**, **?**, **i** und **⚙** (Einstellungen mit Modi, `#einstellungen`; ersetzt den früheren Reiter). Der Reiter „Meldungen“ ist durch das runde **!** ersetzt (rote Zahl = ungelesen, `#meldungen` bleibt gültig). Daneben öffnet **?** die Hilfe (`#hilfe`): Inhaltsübersicht mit Sprungknöpfen, Erste Schritte, Anleitungen (aufklappbar), Seiten, Bedienung, Begriffe, Häufige Fragen (aufklappbar), Datenschutz und Grenzen, Über – alle Texte als Daten in den `HILFE_*`-Konstanten in index.html, damit `tr()` jeden Satz übersetzt. Die Sprungknöpfe scrollen per JavaScript, weil die #-Adresse die Seitenwahl steuert. Das runde **i** zeigt Version und den Link zum GitHub-Projekt (`GITHUB_URL` in index.html).
 
 **Programme + Live** (seit 06.12.2026 eine Seite, `#live` führt dorthin): oben die einklappbare Live-Kurve (1/5/10 Min.), darunter zwei Tabellen – **Gerade aktiv** (Verkehr in der letzten Minute) und **Zuletzt aktiv** (im gewählten Zeitraum, aber nicht in der letzten Minute) – mit Rate „jetzt“ (letzte 10 s), Summen im gewählten Zeitraum, Zielen, Rhythmus und Upload-Limit. Programme mit Verkehr stehen oben; umsortiert wird höchstens alle 5 s und nicht, solange die Maus über der Tabelle ist oder ein Regler den Fokus hat. Den früheren Umschalter Einfach/Experte gibt es nicht mehr.
 

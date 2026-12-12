@@ -190,6 +190,11 @@ tr.ungelesen td:first-child { box-shadow: inset 3px 0 0 var(--krit); }
 /* Modi: Notfall-Sperre, Verbrauchsbalken */
 h2.abschnitt { margin: 18px 4px 8px; font-size: 1.15em; }
 h3.unterkopf { margin: 14px 0 6px; font-size: 1em; }
+.hilfe-inhalt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+ol.hilfe-schritte { margin: 4px 0 6px; padding-left: 22px; } ol.hilfe-schritte li { margin: 3px 0; }
+details.hilfe-auf { border-top: 1px solid var(--grid); padding: 2px 0; } details.hilfe-auf > summary { font-weight: 600; margin: 6px 0; }
+details.hilfe-auf > p, details.hilfe-auf > ol { color: var(--text-secondary); }
+.karte h2[id] { scroll-margin-top: 120px; }
 details.mehr > summary { cursor: pointer; margin: 8px 0 4px; }
 #notfallKnopf { border-color: var(--krit); color: var(--krit); font-weight: 600; }
 #notfallKnopf.an { background: var(--krit); color: #fff; }
@@ -2479,6 +2484,60 @@ async function zeigeHeimnetz() {
 }
 
 /* ---------- Hilfe (Fragezeichen oben) ---------- */
+const GITHUB_URL = "https://github.com/carlgustav19660-dev/NetzMonitor";
+/* ---------- Hilfe (?) – Texte als Daten, damit tr() jeden Satz übersetzen kann ---------- */
+const HILFE_START = [
+  "NetzMonitor startet über das Startmenü oder die Desktop-Verknüpfung und fragt nach Administratorrechten – nur damit kann es den Netzverkehr mitschreiben.",
+  "Danach läuft es im Hintergrund: Das Symbol neben der Uhr zeigt beim Darüberfahren die aktuelle Datenrate, ein Klick öffnet dieses Fenster. Das Fenster zu schließen beendet die Aufzeichnung nicht.",
+  "In der ersten halben Stunde lernt NetzMonitor die vorhandenen Programme kennen und meldet noch nichts. Regelmäßige Kontakte erscheinen, sobald ein Programm mindestens fünfmal im gleichen Abstand Kontakt aufgenommen hat – je nach Programm nach einigen Stunden.",
+  "Guter Einstieg: Auf „Programme“ sehen, wer gerade Daten schickt, und am nächsten Tag auf „Telefoniert nach Hause“ nachsehen, wer sich regelmäßig meldet.",
+  "Unter „Sperren & Listen“ die Sperrlisten einschalten und unter dem Zahnrad die Geodatenbank für Länder und Karte laden (einmalig ca. 92 MB).",
+];
+const HILFE_ANLEITUNGEN = [
+  ["Ein Programm telefoniert nach Hause – was tun?", [
+    "Auf „Telefoniert nach Hause“ Programm und Ziel ansehen. Rhythmus und Regelmäßigkeit zeigen, wie oft es sich meldet.",
+    "Rechtsklick auf den Programmnamen → „Im Internet suchen“: Oft ist das Ziel ein bekannter Update- oder Lizenzserver.",
+    "Ist der Kontakt unerwünscht, auf „Sperren …“ klicken und zuerst befristet sperren, z. B. für 1 Tag.",
+    "Läuft das Programm danach wie gewohnt, dieselbe Sperre dauerhaft anlegen."],
+    "Windows-Dienste (svchost, System) besser nicht sperren – das kann Updates, Uhrzeit oder Netzwerk stören."],
+  ["Ein Ziel sperren und wieder freigeben", [
+    "Bei einem Ziel auf „Sperren …“ klicken, z. B. auf „Telefoniert nach Hause“, in den Zielen eines Programms oder unter „Verbindungen“.",
+    "Im Dialog wählen: alle Ports oder nur einen, die Dauer und ob die Sperre nur in fremden Netzen gelten soll.",
+    "Die Sperre gilt nur für dieses Programm – andere Programme erreichen das Ziel weiterhin.",
+    "Freigeben: unter „Sperren & Listen“ den Schalter der Sperre ausschalten (vorübergehend) oder „Entfernen“ klicken (endgültig)."],
+    "Sperren bleiben in der Windows-Firewall bestehen, auch wenn NetzMonitor nicht läuft."],
+  ["Ein Programm komplett offline nehmen", [
+    "Rechtsklick auf den Programmnamen.",
+    "„Programm komplett offline nehmen“ sperrt alles ein- und ausgehend, „Für 1 Stunde offline nehmen“ nur vorübergehend.",
+    "„Nur lokales Netz erlauben“ sperrt nur das Internet – Drucker, NAS und Router bleiben erreichbar.",
+    "Rückgängig machen unter „Sperren & Listen“."], ""],
+  ["Den Upload eines Programms begrenzen", [
+    "Auf „Programme“ in der Spalte „Upload-Limit“ mit ▲/▼ die Grenze in Mbit/s einstellen – oder Rechtsklick → „Upload drosseln …“.",
+    "∞ bedeutet unbegrenzt. Der Höchstwert richtet sich nach der Bandbreite unter Einstellungen.",
+    "Alle Drosselungen stehen unter Einstellungen → Upload-Drosselungen."],
+    "Windows erkennt das Programm am Dateinamen: Gleichnamige Programme in anderen Ordnern sind mitbetroffen. Sammelprozesse wie svchost.exe lassen sich nicht drosseln."],
+  ["Ein unbekanntes Programm prüfen", [
+    "Am Programm steht, ob es digital signiert ist: ✓ signiert, unsigniert oder ⚠ verändert.",
+    "NetzMonitor gleicht jedes Programm, das ins Netz geht, automatisch mit Datenbanken bekannter Schadsoftware ab. Treffer werden rot markiert und gemeldet.",
+    "Rechtsklick → „Bei VirusTotal prüfen“ zeigt das Urteil vieler Virenscanner. Übertragen wird nur die Prüfsumme, nicht die Datei.",
+    "Rechtsklick → „Ordner öffnen“ zeigt, wo die Datei liegt. Programme in Temp- oder Download-Ordnern verdienen einen zweiten Blick."], ""],
+  ["Ein neues Programm gefahrlos testen", [
+    "Die Seite „Beobachten“ öffnen und die Programmdatei wählen.",
+    "Bei „Wo?“ die Windows Sandbox wählen: Das Programm läuft in einem Wegwerf-Windows, das nach dem Schließen spurlos verschwindet.",
+    "Modus „Attrappe“: Das Programm sieht Adressen, kommt aber nirgends hin – jeder Versuch steht im Bericht.",
+    "Der Bericht zeigt live, welche Namen das Programm abfragt, wohin es sich verbindet und welche weiteren Programme es startet."],
+    "Ohne Sandbox wird nur der Netzverkehr abgeschirmt, nicht Dateien und Registry."],
+  ["Die Notfall-Sperre benutzen", [
+    "Oben auf „🛑 Notfall-Sperre“ klicken und die Dauer wählen.",
+    "Sofort ist aller ausgehende Internetverkehr gesperrt. Heimnetz, DNS sowie Fernzugriffs- und VPN-Programme bleiben offen – die Liste zeigt der Dialog vorher.",
+    "Aufheben mit „Aufheben“ in der roten Leiste oder erneut über den Knopf oben."],
+    "Mit einer Dauer hebt Windows die Sperre auch dann auf, wenn NetzMonitor abstürzt."],
+  ["Unterwegs im fremden WLAN", [
+    "Unter Einstellungen „Profile je Netzwerk“ einschalten und das eigene Heimnetz als vertraut markieren.",
+    "In jedem anderen Netz sperrt NetzMonitor dann Dateifreigabe und Geräteerkennung und schaltet eingehende Freigaben ab.",
+    "Einzelne Sperren können „nur in fremden Netzen (unterwegs)“ gelten – das Häkchen steht im Sperr-Dialog.",
+    "Zurück im Heimnetz hebt NetzMonitor die zusätzlichen Sperren innerhalb von 30 Sekunden wieder auf."], ""],
+];
 const HILFE_SEITEN = [
   ["Telefoniert nach Hause", "Programme, die in festen Abständen oder ständig dasselbe Ziel kontaktieren – typisch für Telemetrie, Update-Prüfungen und Lizenz-Checks."],
   ["Programme", "Oben die Live-Kurve, darunter alle Programme mit Netzwerkverkehr: gerade aktiv und zuletzt aktiv. Hier lässt sich auch der Upload eines Programms begrenzen."],
@@ -2491,25 +2550,94 @@ const HILFE_SEITEN = [
   ["Einstellungen", "Oben die Modi (Notfall-Sperre, Frage-Modus, Datenkontingent, Profile je Netzwerk, Drosselungen), darunter Sprache, Bandbreite, Aufzeichnung und Benachrichtigungen."],
 ];
 const HILFE_TIPPS = [
+  ["Knöpfe oben rechts", "🛑 Notfall-Sperre, ! Meldungen, ? diese Hilfe, i Version und GitHub-Link, ⚙ Einstellungen und Modi."],
   ["Rechtsklick auf einen Programmnamen", "Menü mit Sperren, Drosseln, Ordner öffnen und Prüfen bei VirusTotal."],
+  ["Klick auf ein Ziel", "Zeigt Standort und Route zum Ziel auf einer Karte."],
+  ["Zeitraum", "1 Std., 24 Std., 3 Tage oder 7 Tage – gilt für die Tabellen aller Seiten."],
+  ["Windows-Dienste ausblenden", "Blendet den Verkehr von Windows selbst aus (System, svchost, Windows-Ordner), damit eigene Programme besser zu sehen sind."],
+  ["Sortieren", "Ein Klick auf eine Spaltenüberschrift sortiert auf- und absteigend, ein dritter Klick stellt die ursprüngliche Reihenfolge wieder her."],
   ["Upload-Limit", "Pfeile oder Pfeiltasten ändern die Grenze um 1 Mbit/s, Bild auf/ab um 10. ∞ = unbegrenzt."],
   ["Ausrufezeichen oben", "Meldungen von NetzMonitor, z. B. neue regelmäßige Kontakte, Treffer auf Sperrlisten oder geänderte Firewall-Regeln. Die rote Zahl zeigt ungelesene Meldungen."],
+  ["Symbol neben der Uhr", "Blau = läuft, rot = ungelesene Alarme, grau = pausiert. Rechtsklick: Öffnen, Pausieren, Beenden."],
   ["Notfall-Sperre", "Sperrt sofort allen Internetverkehr. Heimnetz, Fernzugriff und VPN bleiben offen."],
+];
+const HILFE_BEGRIFFE = [
+  ["Telemetrie", "Daten, die Programme über ihre Nutzung an den Hersteller senden – oft regelmäßig und im Hintergrund."],
+  ["Regelmäßigkeit", "Wie gleichmäßig die Abstände zwischen den Kontakten sind. 100 % = immer im gleichen Takt."],
+  ["Ständig aktiv", "Ein Programm, das in mindestens 60 % der Zeit mit dem Ziel verbunden ist."],
+  ["Port", "Nummer, über die ein Dienst erreichbar ist, z. B. 443 für verschlüsselte Webseiten."],
+  ["IP-Adresse", "Die Nummer eines Rechners im Netz. Große Anbieter teilen sich oft Adressen (CDN)."],
+  ["DNS", "Übersetzt Namen wie example.com in IP-Adressen. Daran erkennt NetzMonitor, welche Domain hinter einer Adresse steckt."],
+  ["Firewall-Regel", "Eintrag in der Windows-Firewall, der Verbindungen erlaubt oder sperrt. NetzMonitor benennt seine Regeln mit „NetzMonitor …“."],
+  ["Sperrliste", "Öffentliche Liste von Adressen, die als gefährlich bekannt sind, z. B. Steuerserver von Schadsoftware. Wird täglich aktualisiert."],
+  ["Signatur", "Digitale Unterschrift des Herstellers. Sie zeigt, wer ein Programm erstellt hat und ob es seitdem verändert wurde."],
+  ["Drosselung", "Obergrenze für die Datenrate, mit der ein Programm Daten sendet."],
+  ["Sandbox", "Abgeschottetes Wegwerf-Windows (ab Windows Pro), in dem ein Programm gefahrlos laufen kann."],
+];
+const HILFE_FRAGEN = [
+  ["Oben steht „Nur Ansicht“ – warum zeichnet NetzMonitor nicht auf?",
+    "NetzMonitor wurde ohne Administratorrechte gestartet, z. B. weil die Windows-Abfrage abgelehnt wurde. Über das Symbol neben der Uhr beenden, neu starten und die Abfrage bestätigen."],
+  ["Eine Sperre wirkt nicht – das Programm erreicht das Ziel trotzdem.",
+    "Große Dienste wechseln ihre IP-Adressen häufig. NetzMonitor ergänzt neue Adressen automatisch, solange es läuft. Schon offene Verbindungen laufen oft weiter, bis das Programm neu verbindet – dann hilft ein Neustart des Programms."],
+  ["Ein Programm funktioniert nach einer Sperre nicht mehr richtig.",
+    "Unter „Sperren & Listen“ die Sperre ausschalten. Läuft es dann wieder, braucht das Programm dieses Ziel – die Sperre entfernen oder nur befristet setzen."],
+  ["Die Option „Windows Sandbox“ fehlt oder ist gesperrt.",
+    "Die Sandbox gibt es nur in Windows Pro, Enterprise und Education. Daneben steht der Grund: nicht eingeschaltet (mit Knopf zum Einschalten), Neustart nötig oder Virtualisierung im BIOS ausgeschaltet."],
+  ["Bleibt mein Fernzugriff bei der Notfall-Sperre erhalten?",
+    "Laufende Fernzugriffs- und VPN-Programme bleiben offen; der Dialog zeigt vorher die genaue Liste. Fehlt ein Programm, trage es unter Einstellungen bei der Notfall-Sperre als Ausnahme ein."],
+  ["Warum sehe ich keine Länder und keine Karte?",
+    "Dafür braucht NetzMonitor die Geodatenbank. Sie wird einmalig unter Einstellungen → Geodatenbank heruntergeladen (ca. 92 MB) und danach offline benutzt."],
+  ["Windows warnt beim Installieren („Der Computer wurde durch Windows geschützt“).",
+    "Die Installationsdatei ist nicht digital signiert. Über „Weitere Informationen“ → „Trotzdem ausführen“ geht es weiter."],
+  ["Wo liegen meine Daten, und wie lange?",
+    "In C:\\ProgramData\\NetzMonitor. Einzelne Verbindungen bleiben 30 Tage, die Monatsstatistik dauerhaft. Zum Sichern den Ordner kopieren, während NetzMonitor beendet ist."],
+  ["Wie entferne ich NetzMonitor vollständig?",
+    "Über Windows-Einstellungen → Apps → NetzMonitor deinstallieren. Die Deinstallation fragt, ob alle Firewall-Regeln, Drosselungen und Aufgaben entfernt und ob die Daten gelöscht werden sollen."],
+];
+const HILFE_DATENSCHUTZ = [
+  "Alle Daten bleiben auf diesem PC. Nach außen gehen nur Abfragen für Sperrlisten, Länder-Datenbank und Prüfungen von Programmdateien.",
+  "Bei der Prüfung von Programmen werden nur Prüfsummen übertragen, nie die Dateien selbst.",
+  "Die Kartenkacheln kommen von OpenStreetMap; die nachgeschlagenen Adressen verlassen den PC nicht.",
 ];
 const HILFE_GRENZEN = [
   "Den Download einzelner Programme kann Windows ohne eigenen Treiber nicht begrenzen – nur den Upload.",
-  "Die Aufzeichnung läuft nur, wenn NetzMonitor als Administrator gestartet ist (Start.bat).",
-  "Alle Daten bleiben auf diesem PC. Nach außen gehen nur Abfragen für Sperrlisten, Länder-Datenbank und Prüfungen von Programmdateien.",
+  "Die Aufzeichnung läuft nur mit Administratorrechten. Ohne sie zeigt NetzMonitor vorhandene Daten nur an („Nur Ansicht“).",
+  "Die Windows-Firewall kennt nur IP-Adressen: Teilen sich mehrere Dienste eine Adresse, kann eine Sperre auch andere treffen.",
+  "Die Übersetzungen sind maschinell erstellt.",
 ];
+const HILFE_ABSCHNITTE = [["hStart", "Erste Schritte"], ["hAnleitungen", "Anleitungen"], ["hSeiten", "Die Seiten"],
+  ["hBedienung", "Bedienung"], ["hBegriffe", "Begriffe"], ["hFragen", "Häufige Fragen"], ["hDatenschutz", "Datenschutz und Grenzen"],
+  ["hUeber", "Über NetzMonitor"]];
 function zeigeHilfe() {
   if (zustand.ansicht !== "hilfe") return;
-  const liste = l => `<dl class="hilfe">${l.map(([t, x]) => `<dt>${esc(tr(t))}</dt><dd>${esc(tr(x))}</dd>`).join("")}</dl>`;
-  $("#inhalt").innerHTML = `<div class="karte"><h2>Was ist NetzMonitor?</h2>
-      <p>NetzMonitor zeichnet auf, welches Programm wann wohin Daten sendet, erkennt Programme, die regelmäßig nach Hause telefonieren, und kann einzelne Ziele über die Windows-Firewall sperren.</p>
-      <p class="klein" translate="no">NetzMonitor ${esc($("#version").textContent || "")}</p></div>
-    <div class="karte"><h2>Die Seiten</h2>${liste(HILFE_SEITEN)}</div>
-    <div class="karte"><h2>Bedienung</h2>${liste(HILFE_TIPPS)}</div>
-    <div class="karte"><h2>Gut zu wissen</h2><ul>${HILFE_GRENZEN.map(t => `<li>${esc(tr(t))}</li>`).join("")}</ul></div>`;
+  const t = s => esc(tr(s));
+  const liste = l => `<dl class="hilfe">${l.map(([a, b]) => `<dt>${t(a)}</dt><dd>${t(b)}</dd>`).join("")}</dl>`;
+  const punkte = l => `<ul>${l.map(s => `<li>${t(s)}</li>`).join("")}</ul>`;
+  const kopf = i => `<h2 id="${HILFE_ABSCHNITTE[i][0]}">${t(HILFE_ABSCHNITTE[i][1])}</h2>`;
+  const version = $("#version").textContent || "";
+  $("#inhalt").innerHTML = `<div class="karte"><h2>${t("Was ist NetzMonitor?")}</h2>
+      <p>${t("NetzMonitor zeichnet auf, welches Programm wann wohin Daten sendet, erkennt Programme, die regelmäßig nach Hause telefonieren, und kann einzelne Ziele über die Windows-Firewall sperren.")}</p>
+      <div class="hilfe-inhalt" role="navigation" aria-label="${t("Inhalt")}">${HILFE_ABSCHNITTE.map(([id, name]) =>
+        `<button class="knopf" data-sprung="${id}">${t(name)}</button>`).join("")}</div></div>
+    <div class="karte">${kopf(0)}<ol class="hilfe-schritte">${HILFE_START.map(s => `<li>${t(s)}</li>`).join("")}</ol></div>
+    <div class="karte">${kopf(1)}${HILFE_ANLEITUNGEN.map(([titel, schritte, hinweis]) => `<details class="mehr hilfe-auf">
+        <summary>${t(titel)}</summary><ol class="hilfe-schritte">${schritte.map(s => `<li>${t(s)}</li>`).join("")}</ol>
+        ${hinweis ? `<p class="klein">💡 ${t(hinweis)}</p>` : ""}</details>`).join("")}</div>
+    <div class="karte">${kopf(2)}${liste(HILFE_SEITEN)}</div>
+    <div class="karte">${kopf(3)}${liste(HILFE_TIPPS)}</div>
+    <div class="karte">${kopf(4)}${liste(HILFE_BEGRIFFE)}</div>
+    <div class="karte">${kopf(5)}${HILFE_FRAGEN.map(([f, a]) => `<details class="mehr hilfe-auf">
+        <summary>${t(f)}</summary><p>${t(a)}</p></details>`).join("")}</div>
+    <div class="karte">${kopf(6)}<h3 class="unterkopf">${t("Was den PC verlässt")}</h3>${punkte(HILFE_DATENSCHUTZ)}
+      <h3 class="unterkopf">${t("Was NetzMonitor nicht kann")}</h3>${punkte(HILFE_GRENZEN)}</div>
+    <div class="karte">${kopf(7)}<p><b translate="no">NetzMonitor ${esc(version)}</b></p>
+      <p>${t("Quellcode, neue Versionen und Fehlermeldungen auf GitHub:")}<br>
+        <a href="${GITHUB_URL}" target="_blank" rel="noopener" translate="no">${esc(GITHUB_URL.replace("https://", ""))}</a></p>
+      <p>${t("Fehler gefunden oder eine Idee? Auf GitHub unter „Issues“ melden.")}</p>
+      <p class="klein">${t("Freie Software unter der GNU General Public License v3.0.")}</p></div>`;
+  // Sprunglinks ohne #-Adresse: die Adresse steuert die Seitenwahl
+  document.querySelectorAll("[data-sprung]").forEach(b => b.onclick = () =>
+    document.getElementById(b.dataset.sprung).scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
 const ANSICHTEN = { muster: zeigeMuster, programme: zeigeProgramme, ports: zeigePorts, sperren: zeigeSperren,
@@ -2569,7 +2697,6 @@ async function notfallDialog() {
     catch (e) { $("#nfFehler").textContent = e.message; $("#nfOk").disabled = false; }
   };
 }
-const GITHUB_URL = "https://github.com/carlgustav19660-dev/NetzMonitor";
 $("#infoKnopf").onclick = () => {
   $("#infoVersion").textContent = "NetzMonitor " + ($("#version").textContent || "");
   $("#infoLink").href = GITHUB_URL; $("#infoLink").textContent = GITHUB_URL.replace("https://", "");
