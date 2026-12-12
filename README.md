@@ -1,4 +1,4 @@
-# NetzMonitor 1.0
+# NetzMonitor 1.0.1
 
 Zeichnet auf, welches Programm wann wohin Daten sendet, erkennt Programme, die
 regelmäßig „nach Hause telefonieren“, und kann einzelne Ziele eines Programms
@@ -6,7 +6,7 @@ regelmäßig „nach Hause telefonieren“, und kann einzelne Ziele eines Progra
 
 ## Installieren
 
-Unter [Releases](https://github.com/carlgustav19660-dev/NetzMonitor/releases) liegt `NetzMonitor-Setup-1.0.exe`
+Unter [Releases](https://github.com/carlgustav19660-dev/NetzMonitor/releases) liegt `NetzMonitor-Setup-<Version>.exe`
 (Windows 10/11, 64 Bit, Python ist enthalten). Der Assistent fragt nach der Bandbreite der Leitung, nach Autostart
 und – falls verfügbar – ob die Windows Sandbox eingeschaltet werden soll. Die Datei ist nicht signiert, daher warnt
 Windows SmartScreen beim ersten Start („Weitere Informationen → Trotzdem ausführen“).
@@ -377,8 +377,8 @@ Nach Textänderungen im Code:
 ## Installationsdatei
 
 `python werkzeuge\installer_bauen.py` baut `dist\NetzMonitor-Setup-<Version>.exe` (Inno Setup 6, Skript
-`installer\NetzMonitor.iss`). Mitgeliefert wird Python 3.14.3 in der „embeddable“-Fassung von python.org
-(`installer\python-3.14.3-embed-amd64.zip`, nicht im Git; Prüfsumme wird beim Bauen geprüft) – der Ziel-PC
+`installer\NetzMonitor.iss`). Mitgeliefert wird Python 3.14.11 in der „embeddable“-Fassung von python.org
+(`installer\python-3.14.11-embed-amd64.zip`, nicht im Git; Prüfsumme wird beim Bauen geprüft) – der Ziel-PC
 braucht kein Python.
 
 - Installiert nach `C:\Program Files\NetzMonitor`, Daten in `C:\ProgramData\NetzMonitor` (Markierung

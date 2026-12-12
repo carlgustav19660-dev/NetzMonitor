@@ -7,8 +7,8 @@ Ablauf:
    gegen den Wert von python.org geprüft. In python314._pth wird „..“ ergänzt, damit main.py das Paket findet.
 3. Inno Setup (ISCC.exe) mit installer\\NetzMonitor.iss aufrufen.
 
-Aufruf:  python werkzeuge\\installer_bauen.py [Pfad\\zur\\python-3.14.3-embed-amd64.zip]
-Ohne Pfad wird installer\\python-3.14.3-embed-amd64.zip verwendet (nicht im Git, 11,5 MB).
+Aufruf:  python werkzeuge\\installer_bauen.py [Pfad\\zur\\python-3.14.11-embed-amd64.zip]
+Ohne Pfad wird installer\\python-3.14.11-embed-amd64.zip verwendet (nicht im Git, 12,7 MB).
 """
 import hashlib
 import os
@@ -19,9 +19,9 @@ import sys
 import zipfile
 
 PROJEKT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PYTHON_ZIP = "python-3.14.3-embed-amd64.zip"
-# SHA-256 laut https://www.python.org/downloads/release/python-3143/
-PYTHON_SHA256 = "ad4961a479dedbeb7c7d113253f8db1b1935586b73c27488712beec4f2c894e6"
+PYTHON_ZIP = "python-3.14.11-embed-amd64.zip"
+# SHA-256 laut https://www.python.org/downloads/release/python-31411/
+PYTHON_SHA256 = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
 ISCC = [r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"]
 
 
@@ -52,7 +52,7 @@ def symbol(ziel):
 def main():
     zip_pfad = sys.argv[1] if len(sys.argv) > 1 else os.path.join(PROJEKT, "installer", PYTHON_ZIP)
     if not os.path.exists(zip_pfad):
-        sys.exit(f"Python-Paket fehlt: {zip_pfad}\nDownload: https://www.python.org/ftp/python/3.14.3/{PYTHON_ZIP}")
+        sys.exit(f"Python-Paket fehlt: {zip_pfad}\nDownload: https://www.python.org/ftp/python/3.14.11/{PYTHON_ZIP}")
     if sha256(zip_pfad) != PYTHON_SHA256:
         sys.exit(f"Prüfsumme von {zip_pfad} stimmt nicht – Datei nicht verwenden.")
     iscc = next((p for p in ISCC if os.path.exists(p)), None)
